@@ -107,7 +107,7 @@
 #slide(title: "Objectifs")[
   - Apprendre à un petit LLM (Qwen2.5 0.5 milliard de paramètres) à décrire une série temporelle.
   - Exemple de prompt :
-  ```markdown
+  #text(size: 16pt)[```markdown
   Describe the time series in three sentences.
   First sentence: describe trend (increasing/decreasing/flat).
   Second sentence: noise intensity (low/medium/high).
@@ -119,7 +119,7 @@
   "extrema": <sentence3> }
   </json>
   Series: [02, 01, 00, 03, ... ]
-  ```
+  ```]
   La tokenisation est essentielle : les valeurs de la série sont mises à l'échelle entre 00 et 99.
 ]
 
@@ -151,6 +151,48 @@
   #link("https://github.com/phelluy/llm_fine_tuning").
   - Vous pouvez maintenant copier-coller des prompts du fichier `dataset.jsonl` et observer le comportement du petit LLM.
 ]
+
+#slide(title: "Serveur d'API et compatibilité OpenAI")[
+  - `llama.cpp` inclut un serveur HTTP (`llama-server`) qui expose une API REST.
+  - Cette API est conçue pour être compatible avec celle d'OpenAI (endpoints `v1/chat/completions`).
+  - Cela permet d'utiliser n'importe quel client compatible (comme les libs officielles Python/JS d'OpenAI ou `langchain`) avec votre modèle local.
+  - Lancer le serveur :
+  ```bash
+  ./llama-server -m votre_modele.gguf -c 2048 --port 8080
+  ```
+]
+
+#slide(title: "Appel API avec Python (Requests)")[
+  Exemple d'interaction avec le serveur local :
+  ```python
+  import requests
+
+  url = "http://localhost:8080/v1/chat/completions"
+  data = {
+      "messages": [
+          {"role": "system", "content": "You are a helpful assistant."},
+          {"role": "user", "content": "Describe this time series..."}
+      ]
+  }
+  response = requests.post(url, json=data).json()
+  print(response['choices'][0]['message']['content'])
+  ```
+]
+
+#slide(title: "Test rapide avec Curl")[
+  Tester le serveur directement depuis le terminal :
+  ```bash
+  curl http://localhost:8080/v1/chat/completions \
+    -H "Content-Type: application/json" \
+    -d '{
+      "messages": [
+        {"role": "user", "content": "Hello!"}
+      ]
+    }'
+  ```
+]
+
+
 
 #slide(title: "Méthodologie pratique")[
   - Générer un dataset d'exemples corrects avec un grand LLM (Mistral, ChatGPT, etc.)
