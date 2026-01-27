@@ -1,0 +1,75 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{hyperref}
+\usepackage{geometry}
+\geometry{hmargin=2cm,vmargin=2cm}
+
+\title{TP2 : Inférence et Fine-tuning de LLM}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\noindent À déposer (compte-rendu synthétique) par binôme à la fin de la séance.
+
+\section{Préliminaires}
+
+\begin{enumerate}
+    \item Installer PyTorch dans votre environnement (avec uv pip install)
+    \item Exécuter le script \texttt{mini\_llm.py}  pour vérifier que l'installation fonctionne et observer un exemple minimal d'entraînement.
+\end{enumerate}
+
+\section{Inférence avec llama.cpp}
+
+\begin{enumerate}
+    \item Installer (compiler) \texttt{llama.cpp} en activant le support CUDA pour profiter de l'accélération GPU.
+    \item Télécharger un modèle quantisé de petite taille, par exemple : \texttt{Qwen2.5-0.5B-Instruct-GGUF}.
+    \item Réaliser des inférences avec ce modèle en utilisant les prompts fournis dans \texttt{dataset.jsonl}. Conclusion. Vous pouvez comparer vos observations     avec \url{https://arxiv.org/abs/2507.07439}
+\end{enumerate}
+
+\section{Fine-tuning sur Séries Temporelles}
+
+\begin{enumerate}
+    \item Partir du notebook \texttt{../time\_series.ipynb} (prévu pour Colab). Tester ce notebook sur Colab ou localement.
+    \item Le convertir en un script Python exécutable localement.
+    \item Adapter le script pour :
+    \begin{itemize}
+        \item Utiliser un dataset plus conséquent.
+        \item Ajouter davantage de couches LoRA (Low-Rank Adaptation).
+    \end{itemize}
+    \item Lancer l'entraînement et tester l'inférence. Tester également avec un modèle plus gros, comme \texttt{Qwen2.5-1.5B}.
+    \item Quelles sont vos conclusions sur l'efficacité du fine-tuning pour cette tâche ?
+\end{enumerate}
+
+\section{Modèles Vision-Langage (VL)}
+
+\begin{enumerate}
+    \item Télécharger les modèles Vision-Language suivants (ou équivalents disponibles) :
+    \begin{itemize}
+        \item \texttt{Qwen3-VL-30B-A3B-Instruct-Q4\_K\_M.gguf}
+        \item \texttt{Qwen3-VL-30B-A3B-Instruct-Q2\_K\_L.gguf}
+    \end{itemize}
+    \item Comment faites-vous pour faire fonctionner un modèle VL dans \texttt{llama.cpp} ? Indiquer la ligne de commande utilisée.
+\end{enumerate}
+
+\section{Génération et Nettoyage de Données}
+
+\begin{enumerate}
+    \item Essayer d'améliorer le script \texttt{../ts\_dataset.ipynb} (ou script équivalent) pour qu'il génère des données en utilisant le modèle \texttt{Qwen3-VL}.
+    \item Comment procèderiez-vous pour nettoyer le dataset ainsi généré ?
+\end{enumerate}
+
+\section{Question Bonus : "Chain of Thought"}
+
+Demander à un gros LLM (ex: \texttt{Qwen3-VL}) de générer une \emph{justification} de son annotation avant de produire l'annotation elle-même.
+
+\begin{enumerate}
+    \item Entraîner un \emph{petit} modèle pour générer à la fois l'annotation et la justification.
+    \item Comparer les performances avec le gros modèle. Est-ce que cette stratégie (faire générer la justification au petit modèle) améliore la qualité de son annotation finale ?
+\end{enumerate}
+
+\end{document}

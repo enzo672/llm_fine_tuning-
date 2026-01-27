@@ -1,42 +1,43 @@
-# DLAA_2025
-Source files for the practical session on time series of the summer school "Deep Learning and applications 2025"( https://indico.math.cnrs.fr/event/14421/ )
+# llm_fine_tuning
+Fichiers sources pour la séance de travaux pratiques sur la description de séries temporelles avec le fine-tuning de LLM.
 
 ## Installation
-More comfortable with a Google account...
+Le plus simple est d'utiliser un compte Google...
 
-(if you don't want to have one, you can also, with small adaptations, run the Jupyter notebooks on a computer with a recent 16GB GPU)
+(si vous ne souhaitez pas en avoir un, vous pouvez également, avec de légères adaptations, exécuter les notebooks Jupyter sur un ordinateur équipé d'un GPU récent avec 16 Go de VRAM)
 
-Create first at the root of your Google Drive a folder named `DLAA_2025`
+Créez d'abord à la racine de votre Google Drive un dossier nommé `llm_fine_tuning`.
 
-In this folder, copy the following files from this Github repository:
+Dans ce dossier, copiez les fichiers suivants depuis ce dépôt Github :
 
-- `dataset.jsonl` : the dataset that has been generated from a large LLM (pixtral-large) and curated.
-- `time_series.ipynb` : a notebook for fine-tuning the small Qwen LLM.
-- `check_training.ipynb`: a notebook for checking the training of the small Qwen LLM.
+- `dataset.jsonl` : le jeu de données généré à partir d'un grand LLM (pixtral-large) et nettoyé.
+- `time_series.ipynb` : un notebook pour le fine-tuning du petit LLM Qwen.
+- `check_training.ipynb`: un notebook pour vérifier l'entraînement du petit LLM Qwen.
 
-Then, in Google Drive, open the file `time_series.ipynb` with Google Colab. You'll maybe have to install the extension Collaboratory in Google Drive (right clic on the .ipynb file, open with... , additional apps, search for "colaboratory", install).
+Ensuite, dans Google Drive, ouvrez le fichier `time_series.ipynb` avec Google Colab. Vous devrez peut-être installer l'extension Colaboratory dans Google Drive (clic droit sur le fichier .ipynb, ouvrir avec..., associer d'autres applications, rechercher "colaboratory", installer).
 
-You have to activate the T4 GPU execution from the Colab menus:
-![colab_config.png](slides/colab_config.png)
+Vous devez activer l'exécution sur GPU T4 depuis les menus de Colab :
+![colab_config.png](doc/colab_config.png)
 
-You can then execute the notebook step by step. You will have to grant access to your Google Drive at one moment. Just allow read and write access to files (not to other marketing-related things)
+Vous pouvez ensuite exécuter le notebook étape par étape. Vous devrez autoriser l'accès à votre Google Drive à un moment donné. Accordez simplement l'accès en lecture et écriture aux fichiers.
 
-I have explained during the practical session, what is happening in the notebook. You can also directly ask Gemini :-).
+J'ai expliqué durant la séance de TP ce qui se passe dans le notebook. Vous pouvez aussi demander directement à Gemini :-).
 
-The notebook creates a folder `qwen2.5-0.5b-instruct-lora-output` with all the results.
+Le notebook crée un dossier `qwen2.5-0.5b-instruct-lora-output` avec tous les résultats.
 
-Once the training is finished (or at least once one checkpoint has been saved), you can open the notebook `check_training.ipynb`.
+Une fois l'entraînement terminé (ou au moins une fois qu'un checkpoint a été sauvegardé), vous pouvez ouvrir le notebook `check_training.ipynb`.
 
-This notebook creates a subfolder `plotdiag` where you can check the results of the training on the testing part of the dataset.
+Ce notebook crée un sous-dossier `plotdiag` où vous pouvez vérifier les résultats de l'entraînement sur la partie test du jeu de données.
 
 ## Bonus
 
-- there is also a notebook `ts_dataset.ipynb` that you can download to your Google Drive to see how the dataset can be generated through OpenAI compatible API calls.
-- there is a Python script `mini_llm.py` (in the `slides` folder) to see how to train a toy LLM from scratch. 
+- il y a aussi un notebook `ts_dataset.ipynb` que vous pouvez télécharger sur votre Google Drive pour voir comment le jeu de données peut être généré via des appels d'API compatibles OpenAI.
+- il y a un script Python `mini_llm.py` (dans le dossier `doc`) pour voir comment entraîner un LLM jouet depuis zéro.
+- **Sujet du TP2** : Le sujet de la séance pratique est disponible dans `doc/tp2.pdf`.
 
-## License
+## Licence
 
-All the code and documents in this repository can be use freely. If you use them you can cite the associated paper:
+Tous le code et les documents de ce dépôt peuvent être utilisés librement. Si vous les utilisez, vous pouvez citer l'article associé :
 
 ```bibtex
 @article{boileau2025towards,
