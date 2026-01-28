@@ -35,41 +35,41 @@
 ]
 
 #slide(title: "Encodeur")[
-  - Une phrase est ainsi représentée par un "tenseur", empilement de $ell$ vecteurs numériques :
+  - Une phrase est ainsi représentée par un "tenseur", collage de $ell$ vecteurs numériques :
     $ r_0 = v_(i_1) v_(i_2) dots v_(i_ell) $
     C'est donc un objet d'un espace de dimension $N = ell times p = 30$.
-  - La phrase passe à travers $k$ couches de transformers $T_(w_i)$, qui sont des applications de $RR^N$ dans $RR^N$ avec des vecteurs de paramètres inconnus $w_i$
-    $ r_i = T_(w_i)(r_(i-1)), quad i=1 dots k. $
-  - Plus on avance dans les couches, plus la représentation $r_i$ de la phrase initiale est abstraite. Le vecteur $r_k$ ("état latent") contient l'information extraite par le réseau de la phrase initiale $r_0$.
+  - La phrase passe à travers $L$ couches de transformers $T_(w_i)$, qui sont des applications de $RR^N$ dans $RR^N$ avec des vecteurs de paramètres inconnus $w_i$
+    $ r_i = T_(w_i)(r_(i-1)), quad i=1 dots L. $
+  - Plus on avance dans les couches, plus la représentation $r_i$ de la phrase initiale est abstraite. Le vecteur $r_L$ ("état latent") contient l'information extraite par le réseau de la phrase initiale $r_0$.
 ]
 
 #slide(title: "Décodeur")[
   Finalement le décodeur permet de prévoir un vecteur de probabilité $p$ dans $RR^m$ : $p_i$ est la probabilité que le mot suivant soit $m_i$.
-  $ p = D_(w_(k+1))(r_k). $
+  $ p = D_(w_(L+1))(r_L). $
   En résumé (plus de détails dans @tunstall2022natural, @vigon2023) :
   #figure(image("encode-decode.png", width: 90%))
 ]
 
 #slide(title: "Entraînement")[
-  - Choix de la forme des fonctions $E_(w_0)$, $T_(w_i)$, $D_(w_(k+1))$ : compromis coût, efficacité, simplicité. Pour l'instant c'est autant un art qu'une science.
+  - Choix de la forme des fonctions $E_(w_0)$, $T_(w_i)$, $D_(w_(L+1))$ : compromis coût, efficacité, simplicité. Pour l'instant c'est autant un art qu'une science.
   - Historiquement plusieurs architectures possibles : CNN, RNN, LSTM, transformers. L'évolution est très liée à la puissance de calcul disponible.
   - Le vecteur de paramètres $w$, de taille $s$, est *inconnu*.
-  - L'entraînement consiste à optimiser ces paramètres pour que le modèle reproduise au mieux les phrases du corpus.
-  - C'est la partie la plus difficile du calcul : demande un supercalculateur, des processeurs spécialisés, coûte des millions d'euros.
-  - Ordres de grandeur pour GPT-3 (2020) : $ell=2000$, $m=50000$, $p=20000$, $s=170$ milliards...
+  - L'entraînement consiste à optimiser ces paramètres pour que le modèle reproduise au mieux les phrases du corpus (SL). *Mais aussi donne des réponses justes à des questions qui nécessitent un raisonnement (RL, CoT)*.
+  - C'est la partie la plus difficile du calcul : demande un supercalculateur, des processeurs spécialisés, coûte des dizaines de millions d'euros.
+  - Ordres de grandeur pour Mistral Large 3 (2025) : $ell=200k$, $m=100k$, $p=10k$, $L=100$ $s=700$ milliards.
 ]
 
 #slide(title: "Inférence")[
   - Une fois les paramètres $w$ calculés, l'inférence est rapide.
   - On peut ré-entraîner un réseau pour une tâche spécifique à coût réduit (_fine tuning_).
   - Le _pre-prompt_ est essentiel pour obtenir un résultat de qualité.
-  - Pour des raisons de coût de calcul, *un LLM n'apprend pas en temps réel*. Sa mémoire à court terme se limite donc à quelques milliers de mots.
+  - *Un LLM n'apprend pas en temps réel*. Sa mémoire à court terme se limite donc à la taille de son contexte $ell$.
 ]
 
 #slide(title: "Exemple avec PyTorch")[
   - PyTorch est une librairie logicielle libre développée par Huggingface pour manipuler des réseaux de neurones.
   - Exemple minimal pour créer un LLM jouet from scratch avec PyTorch : \
-    #link("https://github.com/phelluy/llm_fine_tuning/blob/main/mini_llm.py")
+    #link("https://gitlab.math.unistra.fr/phelluy/llm_fine_tuning/blob/main/mini_llm.py")
   - N'espérez pas obtenir une inférence intéressante ! Cela montre juste la structure principale d'une procédure d'entraînement.
 ]
 #slide(title: "Code PyTorch: Paramètres")[
@@ -82,8 +82,8 @@
 ]
 
 #slide(title: "Code PyTorch: Architecture")[
-  La classe `TransformerModel` définit $f_w(c)$:
-  - `self.embedding` : La couche $E_{w_0}$ (`nn.Embedding`). Elle prend des indices entiers et renvoie des vecteurs de taille $D$.
+  La classe `TransformerModel` définit $f_(w)(c)$:
+  - `self.embedding` : La couche $E_(w_0)$ (`nn.Embedding`). Elle prend des indices entiers et renvoie des vecteurs de taille $D$.
   - `self.transformer_encoder` : Empilement des $L$ couches de transformeurs $T_{w_i}$ (`nn.TransformerEncoder`).
   - `self.linear` : La couche de sortie $D_{w_{L+1}}$ (`nn.Linear`). Elle projette la sortie de taille $D$ vers un vecteur de taille $N_V$ (les logits $z$).
   - `forward(src)` : Définit le passage des données: `src` ($c$) $arrow.r$ `embedded` ($E(c)$) $arrow.r$ `encoded` ($c_L$) $arrow.r$ `output` ($z$).
@@ -198,8 +198,8 @@
   - Générer un dataset d'exemples corrects avec un grand LLM (Mistral, ChatGPT, etc.)
   - Utiliser 90% du dataset pour l'entraînement et les 10% restants pour l'évaluation.
   - Appliquer une procédure d'entraînement supervisé (SFT) sur un petit LLM à partir de ce dataset.
-  - Pour réduire le coût, nous adoptons une approche LoRA. #footnote[L'approche LoRA (Low-Rank Adaptation) dans le fine-tuning supervisé (SFT) gèle les poids du modèle original et injecte de petites matrices entraînables de faible rang dans certaines couches (généralement projections linéaires dans attention/FFN). Cela réduit considérablement le nombre de paramètres à mettre à jour, rendant le fine-tuning de grands modèles beaucoup plus efficace en mémoire et calcul tout en obtenant une forte adaptation.]
-  - Maintenant, allez sur #link("https://github.com/phelluy/llm_fine_tuning") et suivez le fichier README.
+  - Pour réduire le coût, nous adoptons une approche LoRA (Low-Rank Adaptation).
+  - Code #link("https://github.com/phelluy/llm_fine_tuning").
   - La mémoire GPU de Colab est limitée, j'ai dû réduire la taille des calculs. Pour les résultats complets, voir @bhv2025towards.
 ]
 
@@ -227,10 +227,47 @@
   - Modèle : Qwen2.5-0.5B (0.5 milliards de paramètres).
   - Cibles (`target_modules`) : On n'applique LoRA que sur les matrices de projection $W_q$ (`q_proj`) et $W_v$ (`v_proj`) de l'attention.
   - Paramètres choisis :
-    - Rang $r=4$ (très faible compression).
+    - Rang $r=4$ (très forte compression).
     - Facteur d'échelle $alpha=32$ (le poids ajouté est $(alpha/r) B A$).
     - Dropout $0.05$.
-  - Cela permet de faire tourner l'entraînement sur un GPU modeste (Google Colab T4 GRATUIT).
+  - Cela permet de faire tourner l'entraînement sur un GPU modeste (Google Colab T4 avec 16 Go).
+]
+
+#slide(title: "Génération du dataset (ts_dataset.ipynb)")[
+  - *Objectif* : Créer un dataset d'entraînement de qualité pour le Fine-Tuning.
+  - *Approche* : Distillation de connaissance (Knowledge Distillation) @bhv2025towards.
+  - *Principe* :
+    - On utilise un *Teacher Model* (grand LLM performant, ex: Pixtral Large ou GPT-4) pour générer les annotations.
+    - On entraîne le *Student Model* (notre petit Qwen 0.5B) à imiter le Teacher.
+  - *Avantage* : Permet d'obtenir des données d'entraînement riches et précises sans coût humain d'annotation.
+]
+
+#slide(title: "Pipeline de génération")[
+  1. *Synthèse* : Génération aléatoire de séries temporelles qui sont des processus d'Ornstein-Uhlenbeck `OUProcess` (mécanisme de retour à la moyenne + bruit).
+  2. *Représentation* : Conversion en texte (ex: `Series: [10, 12, 15, ...]`) avec une tokenisation adaptée (mise à l'échelle 00-99).
+  3. *Annotation* : Envoi de la série à un LLM externe (via `Mistral`/`Qwen`) avec un prompt strict demandant un JSON.
+  4. *Validation* : Parsing du JSON retourné. Si le format est invalide ou halluciné, on rejette l'exemple. On vérifie aussi que l'annotation est cohérente avec la série.
+  5. *Résultat* : Un fichier `.jsonl` prêt pour le fine-tuning.
+]
+
+#slide(title: "Entraînement")[
+  - *Modèle* : `Qwen/Qwen2.5-0.5B-Instruct`.
+  - *Méthode* : Supervised Fine-Tuning (SFT) avec LoRA ($r=4$, $alpha=32$).
+  - *Optimisations* :
+    - `bf16` (Brain Floating Point 16) pour accélérer et réduire la mémoire.
+    - `gradient_accumulation_steps=8` pour simuler un batch size plus grand sur un petit GPU.
+  - *Callback* : `SemanticSimilarityCallback` évalue le modèle à chaque checkpoint (similarité sémantique avec `all-MiniLM-L6-v2`).
+]
+
+#slide(title: "Validation et Métriques")[
+  - *Problème* : On veut éviter une vérification humaine, trop longue.
+  - *Solution 1 : Similarité Sémantique*
+    - Utilisation d'un petit réseau de neurones (ici `paraphrase-MiniLM-L6-v2`) pour comparer les embeddings des descriptions.
+  - *Solution 2 : Détection d'Hallucination par NLI (CASS)*
+    - Utilisation d'un modèle d'inférence (Natural Language Inference) `roberta-large-mnli`.
+    - On vérifie si la description générée *contredit* la "vérité" mathématique de la série (tendance recalculée, bruit mesuré).
+    - Classification : *Entailment* (Vrai), *Neutral* (Bof), *Contradiction* (Faux).
+    - *Limites* : les petits réseaux de neurones qui calculent les similarités font aussi des erreurs...
 ]
 
 #slide(title: "Fusion du modèle et de l'adaptateur")[
@@ -286,7 +323,7 @@
     - $d$ : échelle (scale) du bloc
     - $m$ : minimum du bloc (optionnel)
   - Reconstruction d'un poids : $w = d times q + m$ où $q$ est le poids quantifié (entier).
-  - *Avantage* : S'adapte aux variations locales de magnitude des poids.
+  - *Avantage* : S'adapte aux variations locales d'amplitudes des poids.
   - *Coût* : Il faut stocker les échelles $d$ et minima $m$ pour chaque bloc (overhead).
 ]
 
@@ -318,7 +355,7 @@
   - Principe :
     - La plupart des tenseurs sont quantifiés en Q4_K (4 bits)
     - Les tenseurs critiques (`attention.wv`, `feed_forward.w2`) ont la moitié de leurs poids en Q6_K (6 bits, plus précis)
-  - *Pourquoi ces tenseurs ?* Ils ont un impact disproportionné sur la qualité du modèle.
+  - *Pourquoi ces tenseurs ?* Ils ont un impact très important sur la qualité du modèle.
   - *Résultat* : Perte de perplexité minimale vs taille réduite.
   - C'est le compromis recommandé aujourd'hui pour l'inférence avec llama.cpp.
 ]
@@ -328,7 +365,10 @@
     - Si le modèle prédit le texte parfaitement (probabilité 1), perplexité = 1.
     - S'il hésite uniformément entre $k$ mots possibles, perplexité = $k$.
   - *Définition mathématique* : Exponentielle de l'entropie croisée moyenne (Loss) par token.
-    $ "PPL" = exp("Loss") = exp(-1/N sum_i ln(p_i)) $
+    $"PPL" = exp("Loss") = exp(-1/N sum_(i=1)^N ln(p(t_i)))$
+    où $p(t_i)$ est la probabilité assignée par le modèle au token correct $t_i$.
+    C'est bien homogène à un nombre de mots possibles ($1 <= "PPL" <= m$, où $m$ est la taille du vocabulaire).
+
   - *Impact de la quantification* :
     - La quantification ajoute du bruit aux poids $arrow.r$ prédictions moins précises.
     - La Loss augmente légèrement $arrow.r$ La perplexité augmente.
