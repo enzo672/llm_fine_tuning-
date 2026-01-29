@@ -1,0 +1,1 @@
+Le Baron a organisé un grand bal masqué où tous les notables de la petite ville du Mans était conviés.
