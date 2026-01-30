@@ -1,0 +1,8 @@
+torch
+transformers
+peft
+datasets
+sentence-transformers
+scikit-learn
+matplotlib
+numpy
